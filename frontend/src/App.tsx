@@ -1,6 +1,7 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
-import { Eye, EyeOff, Loader2, LogOut, MessageCircle, Radio, RefreshCw, Sparkles, Trophy } from 'lucide-react';
+import { Eye, EyeOff, Loader2, LogOut, MessageCircle, RefreshCw, Sparkles, Trophy } from 'lucide-react';
 import { authenticate, health, Session } from './api';
+import Scoreboard from './Scoreboard';
 
 const KEY = 'krikbuzz.session';
 
@@ -19,7 +20,6 @@ type Mode = 'login' | 'signup';
 type Server = 'checking' | 'online' | 'offline';
 
 const COMING = [
-  { icon: Radio, title: 'Ball-by-ball scores', text: 'Every delivery as it happens' },
   { icon: Trophy, title: 'Over predictions', text: 'Call the runs and climb the leaderboard' },
   { icon: MessageCircle, title: 'Fan chat', text: 'Talk through the match together' },
   { icon: Sparkles, title: 'Ask the match', text: 'Answers from the scorecard' },
@@ -113,6 +113,7 @@ export default function App() {
                   <p className="truncate text-sm text-ink/70">{session.user.email} ({session.user.role})</p>
                 </div>
               </div>
+              <Scoreboard />
               <h3 className="mt-8 font-semibold">Coming to your match centre</h3>
               <ul className="mt-2 divide-y divide-ink/10">
                 {COMING.map(({ icon: Icon, title, text }) => (

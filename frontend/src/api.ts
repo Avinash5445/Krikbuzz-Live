@@ -18,3 +18,14 @@ export const authenticate = (mode: 'login' | 'signup', data: Record<string, stri
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
+
+export type Ball = {
+  type: 'ball'; seq: number; game: number; innings: number; over: number; battingTeam: string;
+  runs: number; extra: 'wide' | 'noball' | null; wicket: boolean; score: number; wickets: number;
+  overs: string; runRate: number; target: number | null;
+};
+export type Match = { id: string; teamA: string; teamB: string; status: string; lastSeq: number; latest: Ball | null };
+
+export const getMatches = () => request<Match[]>('/api/matches');
+export const getBalls = (id: string, since: number) =>
+  request<{ balls: Ball[] }>(`/api/matches/${id}/balls?since=${since}`);
