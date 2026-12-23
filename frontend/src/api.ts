@@ -6,6 +6,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new Error('Cannot reach the server. Check your connection and try again.');
   });
   const body = await res.json().catch(() => null);
+  if (res.status === 401 && !body) throw new Error('Your session has expired. Sign out and sign in again.');
   if (!res.ok || !body) throw new Error(body?.error ?? `Server unavailable (${res.status}). Try again shortly.`);
   return body as T;
 }
@@ -29,3 +30,14 @@ export type Match = { id: string; teamA: string; teamB: string; status: string; 
 export const getMatches = () => request<Match[]>('/api/matches');
 export const getBalls = (id: string, since: number) =>
   request<{ balls: Ball[] }>(`/api/matches/${id}/balls?since=${since}`);
+
+export type Row = { rank: number; userId: number; name: string; points: number; exact: number; scored: number };
+
+export const getLeaderboard = (id: string) => request<{ leaderboard: Row[] }>(`/api/matches/${id}/leaderboard`);
+
+export const predict = (id: string, token: string, data: { innings: number; over: number; bucket: string }) =>
+  request(`/api/matches/${id}/predictions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(data),
+  });
