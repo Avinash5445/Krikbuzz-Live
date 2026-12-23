@@ -1,6 +1,7 @@
 package com.krikbuzz.match;
 
 import java.util.concurrent.ThreadLocalRandom;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,7 +12,10 @@ public class BallService {
     private final MatchRepository matches;
     private final DeliveryRepository deliveries;
 
-    public BallService(MatchRepository matches, DeliveryRepository deliveries) {
+    private final ApplicationEventPublisher events;
+
+    public BallService(MatchRepository matches, DeliveryRepository deliveries, ApplicationEventPublisher events) {
+        this.events = events;
         this.matches = matches;
         this.deliveries = deliveries;
     }
@@ -43,7 +47,9 @@ public class BallService {
         d.battingTeam = d.innings == 1 ? match.teamA : match.teamB;
         d.overNo = d.legalBalls / 6 + 1;
         play(d);
-        return BallView.of(deliveries.save(d));
+        BallView view = BallView.of(deliveries.save(d));
+        events.publishEvent(new BallEvent(matchId, view)); // delivered after commit
+        return view;
     }
 
     private void play(Delivery d) {
