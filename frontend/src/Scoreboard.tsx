@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Ball, getBalls, getMatches, Match } from './api';
+import { Ball } from './api';
+import { useLiveBalls } from './useLiveBalls';
 
 const mark = (b: Ball) =>
   b.wicket ? 'W' : b.extra === 'wide' ? 'Wd' : b.extra === 'noball' ? `Nb${b.runs}` : String(b.runs);
@@ -11,53 +11,18 @@ const describe = (b: Ball) =>
   b.wicket ? 'Wicket' : b.extra === 'wide' ? 'Wide' : b.extra === 'noball' ? 'No ball' : `${b.runs} ${b.runs === 1 ? 'run' : 'runs'}`;
 
 export default function Scoreboard() {
-  const [match, setMatch] = useState<Match | null>(null);
-  const [balls, setBalls] = useState<Ball[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    let stopped = false;
-    let timer: number;
-    let since: number | null = null;
-
-    // Polling until the WebSocket feed arrives in Slice 3.
-    async function poll() {
-      try {
-        if (since === null) {
-          const demo = (await getMatches()).find((m) => m.id === 'demo');
-          if (!demo) throw new Error('The demo match is missing.');
-          if (stopped) return;
-          setMatch(demo);
-          since = Math.max(0, demo.lastSeq - 30);
-        }
-        const next = (await getBalls('demo', since)).balls;
-        if (stopped) return;
-        if (next.length) {
-          since = next[next.length - 1].seq;
-          setBalls((old) => [...old, ...next].slice(-30));
-        }
-        setError('');
-      } catch (e) {
-        if (!stopped) setError((e as Error).message);
-      }
-      if (stopped) return;
-      setLoading(false);
-      timer = window.setTimeout(poll, 2000);
-    }
-    poll();
-    return () => { stopped = true; window.clearTimeout(timer); };
-  }, []);
+  const { match, balls, connected, error } = useLiveBalls('demo');
 
   const last = balls[balls.length - 1];
-  if (loading) return <p role="status" className="py-8">Loading the match…</p>;
-  if (!last) return <p role={error ? 'alert' : 'status'} className="py-8">{error || 'Waiting for the first ball.'}</p>;
+  if (!last) return <p role={error ? 'alert' : 'status'} className="py-8">{error || 'Loading the match…'}</p>;
 
   const thisOver = balls.filter((b) => b.game === last.game && b.innings === last.innings && b.over === last.over);
 
   return (
     <section aria-label="Live score" className="mt-6">
-      {error && <p role="alert" className="mb-2 text-cherry">{error} Retrying.</p>}
+      <p role="status" className={`mb-2 text-sm font-semibold ${connected ? 'text-pitch' : 'text-cherry'}`}>
+        {connected ? '● Live' : 'Reconnecting…'}
+      </p>
       <div className="rounded-2xl bg-pitch p-5 text-chalk">
         <p className="flex justify-between text-sm">
           <span>{match?.teamA} v {match?.teamB}</span>
