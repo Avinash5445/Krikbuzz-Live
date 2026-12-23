@@ -29,3 +29,15 @@ CREATE TABLE IF NOT EXISTS deliveries (
   UNIQUE (match_id, seq)
 );
 INSERT INTO matches VALUES ('demo', 'Comets', 'Falcons') ON CONFLICT (id) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS predictions (
+  id       BIGSERIAL PRIMARY KEY,
+  user_id  BIGINT NOT NULL REFERENCES users(id),
+  match_id VARCHAR(40) NOT NULL REFERENCES matches(id),
+  game     INT NOT NULL,
+  innings  INT NOT NULL,
+  over_no  INT NOT NULL,
+  bucket   VARCHAR(5) NOT NULL CHECK (bucket IN ('0-5','6-10','11+')),
+  points   INT,
+  UNIQUE (user_id, match_id, game, innings, over_no)
+);
