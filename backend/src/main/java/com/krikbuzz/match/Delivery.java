@@ -19,6 +19,7 @@ public class Delivery {
     public int wickets;
     public int legalBalls;
     public Integer target;
+    public String commentary;
 
     public boolean endsInnings() {
         return wickets >= 10 || legalBalls >= 120 || (target != null && score >= target);

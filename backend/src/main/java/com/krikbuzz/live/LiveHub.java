@@ -30,6 +30,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 public class LiveHub extends TextWebSocketHandler implements MessageListener {
     static final String CHANNEL = "krikbuzz:balls:";
     public static final String CHAT_CHANNEL = "krikbuzz:chat:";
+    public static final String SUMMARY_KEY = "krikbuzz:summary:";
     private static final Logger log = LoggerFactory.getLogger(LiveHub.class);
 
     private final Map<String, Client> clients = new ConcurrentHashMap<>();
@@ -90,6 +91,10 @@ public class LiveHub extends TextWebSocketHandler implements MessageListener {
         var start = new CompletableFuture<Void>();
         client.tail = start;
         client.then(client::replay);
+        client.then(() -> {
+            String summary = redis.opsForValue().get(SUMMARY_KEY + matchId);
+            if (summary != null) client.write(summary);
+        });
         clients.put(session.getId(), client);
         start.complete(null);
     }

@@ -41,3 +41,5 @@ CREATE TABLE IF NOT EXISTS predictions (
   points   INT,
   UNIQUE (user_id, match_id, game, innings, over_no)
 );
+
+ALTER TABLE deliveries ADD COLUMN IF NOT EXISTS commentary VARCHAR(300);

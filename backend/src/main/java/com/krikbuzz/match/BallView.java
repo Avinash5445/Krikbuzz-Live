@@ -2,10 +2,10 @@ package com.krikbuzz.match;
 
 public record BallView(String type, long seq, int game, int innings, int over, String battingTeam,
                        int runs, String extra, boolean wicket, int score, int wickets,
-                       String overs, double runRate, Integer target) {
+                       String overs, double runRate, Integer target, String commentary) {
     public static BallView of(Delivery d) {
         return new BallView("ball", d.seq, d.game, d.innings, d.overNo, d.battingTeam, d.runs, d.extra,
-                d.wicket, d.score, d.wickets, overs(d.legalBalls), runRate(d.score, d.legalBalls), d.target);
+                d.wicket, d.score, d.wickets, overs(d.legalBalls), runRate(d.score, d.legalBalls), d.target, d.commentary);
     }
 
     static String overs(int legalBalls) {
