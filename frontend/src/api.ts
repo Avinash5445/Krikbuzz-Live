@@ -23,7 +23,7 @@ export const authenticate = (mode: 'login' | 'signup', data: Record<string, stri
 export type Ball = {
   type: 'ball'; seq: number; game: number; innings: number; over: number; battingTeam: string;
   runs: number; extra: 'wide' | 'noball' | null; wicket: boolean; score: number; wickets: number;
-  overs: string; runRate: number; target: number | null;
+  overs: string; runRate: number; target: number | null; commentary: string | null;
 };
 export type Match = { id: string; teamA: string; teamB: string; status: string; lastSeq: number; latest: Ball | null };
 
@@ -49,4 +49,14 @@ export const sendChat = (id: string, token: string, text: string) =>
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({ text }),
+  });
+
+export type Summary = { type: 'summary'; game: number; innings: number; highlights: string[] };
+export type Commentary = { type: 'commentary'; seq: number; commentary: string };
+
+export const askMatch = (id: string, token: string, question: string) =>
+  request<{ answer: string }>(`/api/matches/${id}/ask`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ question }),
   });

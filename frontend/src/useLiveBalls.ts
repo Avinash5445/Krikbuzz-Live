@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Ball, ChatMessage, getMatches, Match } from './api';
+import { Ball, ChatMessage, Commentary, getMatches, Match, Summary } from './api';
 
 const WS_URL =
   import.meta.env.VITE_WS_URL || `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
@@ -8,6 +8,8 @@ export function useLiveBalls(matchId: string) {
   const [match, setMatch] = useState<Match | null>(null);
   const [balls, setBalls] = useState<Ball[]>([]);
   const [chats, setChats] = useState<ChatMessage[]>([]);
+  const [notes, setNotes] = useState<Record<number, string>>({});
+  const [summary, setSummary] = useState<Summary | null>(null);
   const [connected, setConnected] = useState(false);
   const [error, setError] = useState('');
 
@@ -42,7 +44,15 @@ export function useLiveBalls(matchId: string) {
       socket = new WebSocket(`${WS_URL}?matchId=${encodeURIComponent(matchId)}&since=${since}`);
       socket.onopen = () => { delay = 1000; setError(''); setConnected(true); };
       socket.onmessage = (event) => {
-        const ball = JSON.parse(event.data) as Ball | ChatMessage;
+        const ball = JSON.parse(event.data) as Ball | ChatMessage | Commentary | Summary;
+        if (ball.type === 'summary') return setSummary(ball);
+        if (ball.type === 'commentary') {
+          return setNotes((old) => {
+            const next = { ...old, [ball.seq]: ball.commentary };
+            delete next[ball.seq - 60];
+            return next;
+          });
+        }
         if (ball.type === 'chat') {
           setChats((old) => [...old, ball].slice(-50));
           return;
@@ -62,5 +72,5 @@ export function useLiveBalls(matchId: string) {
     };
   }, [matchId]);
 
-  return { match, balls, chats, connected, error };
+  return { match, balls, notes, summary, chats, connected, error };
 }

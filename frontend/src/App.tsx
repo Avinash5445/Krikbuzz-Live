@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
-import { Eye, EyeOff, Loader2, LogOut, RefreshCw, Sparkles } from 'lucide-react';
+import { Eye, EyeOff, Loader2, LogOut, RefreshCw } from 'lucide-react';
 import { authenticate, health, Session } from './api';
 import Scoreboard from './Scoreboard';
 
@@ -18,10 +18,6 @@ function load(): Session | null {
 
 type Mode = 'login' | 'signup';
 type Server = 'checking' | 'online' | 'offline';
-
-const COMING = [
-  { icon: Sparkles, title: 'Ask the match', text: 'Answers from the scorecard' },
-];
 
 const STATUS: Record<Server, { dot: string; label: string }> = {
   checking: { dot: 'bg-willow', label: 'Connecting' },
@@ -112,18 +108,6 @@ export default function App() {
                 </div>
               </div>
               <Scoreboard token={session.token} userId={session.user.id} />
-              <h3 className="mt-8 font-semibold">Coming to your match centre</h3>
-              <ul className="mt-2 divide-y divide-ink/10">
-                {COMING.map(({ icon: Icon, title, text }) => (
-                  <li key={title} className="flex items-center gap-4 py-4">
-                    <Icon className="shrink-0 text-pitch" aria-hidden />
-                    <div>
-                      <p className="font-semibold">{title}</p>
-                      <p className="text-sm text-ink/70">{text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
               <button onClick={() => save(null)} className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-ink/20 p-3 font-semibold">
                 <LogOut size={18} aria-hidden /> Sign out
               </button>
