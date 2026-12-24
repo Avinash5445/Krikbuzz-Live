@@ -32,6 +32,7 @@ public class LiveConfig implements WebSocketConfigurer {
         var container = new RedisMessageListenerContainer();
         container.setConnectionFactory(factory);
         container.addMessageListener(hub, new PatternTopic(LiveHub.CHANNEL + "*"));
+        container.addMessageListener(hub, new PatternTopic(LiveHub.CHAT_CHANNEL + "*"));
         return container;
     }
 }

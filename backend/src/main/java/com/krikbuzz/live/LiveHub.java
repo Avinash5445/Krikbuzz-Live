@@ -7,6 +7,7 @@ import com.krikbuzz.match.DeliveryRepository;
 import com.krikbuzz.match.MatchRepository;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -28,6 +29,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 @Component
 public class LiveHub extends TextWebSocketHandler implements MessageListener {
     static final String CHANNEL = "krikbuzz:balls:";
+    public static final String CHAT_CHANNEL = "krikbuzz:chat:";
     private static final Logger log = LoggerFactory.getLogger(LiveHub.class);
 
     private final Map<String, Client> clients = new ConcurrentHashMap<>();
@@ -58,7 +60,14 @@ public class LiveHub extends TextWebSocketHandler implements MessageListener {
 
     @Override
     public void onMessage(Message message, byte[] pattern) {
-        String matchId = new String(message.getChannel()).substring(CHANNEL.length());
+        String channel = new String(message.getChannel(), StandardCharsets.UTF_8);
+        if (channel.startsWith(CHAT_CHANNEL)) {
+            String room = channel.substring(CHAT_CHANNEL.length());
+            String text = new String(message.getBody(), StandardCharsets.UTF_8);
+            clients.values().stream().filter(c -> c.matchId.equals(room)).forEach(c -> c.then(() -> c.write(text)));
+            return;
+        }
+        String matchId = channel.substring(CHANNEL.length());
         try {
             BallView ball = json.readValue(message.getBody(), BallView.class);
             clients.values().stream().filter(c -> c.matchId.equals(matchId)).forEach(c -> c.then(() -> c.live(ball)));
@@ -133,8 +142,16 @@ public class LiveHub extends TextWebSocketHandler implements MessageListener {
 
         void send(BallView ball) {
             try {
-                session.sendMessage(new TextMessage(json.writeValueAsString(ball)));
+                write(json.writeValueAsString(ball));
                 last = ball.seq();
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+
+        void write(String payload) {
+            try {
+                session.sendMessage(new TextMessage(payload));
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }
