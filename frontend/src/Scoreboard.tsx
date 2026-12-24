@@ -1,6 +1,7 @@
 import { Ball } from './api';
 import { useLiveBalls } from './useLiveBalls';
 import Predictions from './Predictions';
+import Chat from './Chat';
 
 const mark = (b: Ball) =>
   b.wicket ? 'W' : b.extra === 'wide' ? 'Wd' : b.extra === 'noball' ? `Nb${b.runs}` : String(b.runs);
@@ -12,7 +13,7 @@ const describe = (b: Ball) =>
   b.wicket ? 'Wicket' : b.extra === 'wide' ? 'Wide' : b.extra === 'noball' ? 'No ball' : `${b.runs} ${b.runs === 1 ? 'run' : 'runs'}`;
 
 export default function Scoreboard({ token, userId }: { token: string; userId: number }) {
-  const { match, balls, connected, error } = useLiveBalls('demo');
+  const { match, balls, chats, connected, error } = useLiveBalls('demo');
 
   const last = balls[balls.length - 1];
   if (!last) return <p role={error ? 'alert' : 'status'} className="py-8">{error || 'Loading the match…'}</p>;
@@ -51,6 +52,7 @@ export default function Scoreboard({ token, userId }: { token: string; userId: n
       </ol>
 
       <Predictions last={last} token={token} userId={userId} />
+      <Chat messages={chats} token={token} userId={userId} />
 
       <h3 className="mt-5 font-semibold">Recent balls</h3>
       <ol className="divide-y divide-ink/10">

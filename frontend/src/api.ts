@@ -41,3 +41,12 @@ export const predict = (id: string, token: string, data: { innings: number; over
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify(data),
   });
+
+export type ChatMessage = { type: 'chat'; id: string; userId: number; name: string; text: string; sentAt: string };
+
+export const sendChat = (id: string, token: string, text: string) =>
+  request<ChatMessage>(`/api/matches/${id}/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ text }),
+  });

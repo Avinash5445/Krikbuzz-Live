@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Ball, getMatches, Match } from './api';
+import { Ball, ChatMessage, getMatches, Match } from './api';
 
 const WS_URL =
   import.meta.env.VITE_WS_URL || `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
@@ -7,6 +7,7 @@ const WS_URL =
 export function useLiveBalls(matchId: string) {
   const [match, setMatch] = useState<Match | null>(null);
   const [balls, setBalls] = useState<Ball[]>([]);
+  const [chats, setChats] = useState<ChatMessage[]>([]);
   const [connected, setConnected] = useState(false);
   const [error, setError] = useState('');
 
@@ -41,7 +42,11 @@ export function useLiveBalls(matchId: string) {
       socket = new WebSocket(`${WS_URL}?matchId=${encodeURIComponent(matchId)}&since=${since}`);
       socket.onopen = () => { delay = 1000; setError(''); setConnected(true); };
       socket.onmessage = (event) => {
-        const ball = JSON.parse(event.data) as Ball;
+        const ball = JSON.parse(event.data) as Ball | ChatMessage;
+        if (ball.type === 'chat') {
+          setChats((old) => [...old, ball].slice(-50));
+          return;
+        }
         if (ball.type !== 'ball' || ball.seq <= since!) return;
         since = ball.seq;
         setBalls((old) => [...old, ball].slice(-30));
@@ -57,5 +62,5 @@ export function useLiveBalls(matchId: string) {
     };
   }, [matchId]);
 
-  return { match, balls, connected, error };
+  return { match, balls, chats, connected, error };
 }

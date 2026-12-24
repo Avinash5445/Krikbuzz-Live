@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
-import { Eye, EyeOff, Loader2, LogOut, MessageCircle, RefreshCw, Sparkles } from 'lucide-react';
+import { Eye, EyeOff, Loader2, LogOut, RefreshCw, Sparkles } from 'lucide-react';
 import { authenticate, health, Session } from './api';
 import Scoreboard from './Scoreboard';
 
@@ -20,7 +20,6 @@ type Mode = 'login' | 'signup';
 type Server = 'checking' | 'online' | 'offline';
 
 const COMING = [
-  { icon: MessageCircle, title: 'Fan chat', text: 'Talk through the match together' },
   { icon: Sparkles, title: 'Ask the match', text: 'Answers from the scorecard' },
 ];
 
