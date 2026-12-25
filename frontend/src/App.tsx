@@ -77,6 +77,9 @@ export default function App() {
 
   return (
     <div className="min-h-screen md:grid md:grid-cols-2">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-white focus:p-3">
+        Skip to content
+      </a>
       <header className="relative overflow-hidden bg-pitch px-6 pb-12 pt-6 text-chalk md:flex md:flex-col md:justify-between md:p-12">
         <Ground />
         <div className="relative flex items-center gap-2 text-sm">
@@ -94,7 +97,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="relative -mt-5 rounded-t-3xl bg-chalk px-6 py-8 md:mt-0 md:flex md:items-center md:justify-center md:rounded-none">
+      <main id="main" tabIndex={-1} className="relative -mt-5 rounded-t-3xl bg-chalk px-6 py-8 md:mt-0 md:flex md:items-center md:justify-center md:rounded-none">
         <div className="mx-auto w-full max-w-sm">
           {session ? (
             <section aria-label="Your account">

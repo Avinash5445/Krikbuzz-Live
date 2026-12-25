@@ -4,9 +4,19 @@ import { Ball, ChatMessage, Commentary, getMatches, Match, Summary } from './api
 const WS_URL =
   import.meta.env.VITE_WS_URL || `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
 
+type Saved = { match: Match | null; balls: Ball[] };
+
+function saved(matchId: string): Saved {
+  try {
+    return JSON.parse(localStorage.getItem(`krikbuzz.score.${matchId}`) ?? 'null') ?? { match: null, balls: [] };
+  } catch {
+    return { match: null, balls: [] };
+  }
+}
+
 export function useLiveBalls(matchId: string) {
-  const [match, setMatch] = useState<Match | null>(null);
-  const [balls, setBalls] = useState<Ball[]>([]);
+  const [match, setMatch] = useState<Match | null>(() => saved(matchId).match);
+  const [balls, setBalls] = useState<Ball[]>(() => saved(matchId).balls);
   const [chats, setChats] = useState<ChatMessage[]>([]);
   const [notes, setNotes] = useState<Record<number, string>>({});
   const [summary, setSummary] = useState<Summary | null>(null);
@@ -34,6 +44,7 @@ export function useLiveBalls(matchId: string) {
           if (!found) throw new Error('Match not found.');
           if (stopped) return;
           setMatch(found);
+          setBalls([]); // the replay replaces the saved scorecard
           since = Math.max(0, found.lastSeq - 30);
         }
       } catch (e) {
@@ -71,6 +82,15 @@ export function useLiveBalls(matchId: string) {
       socket?.close();
     };
   }, [matchId]);
+
+  useEffect(() => {
+    if (!balls.length) return;
+    try {
+      localStorage.setItem(`krikbuzz.score.${matchId}`, JSON.stringify({ match, balls }));
+    } catch {
+      // Storage full or blocked: offline viewing is optional.
+    }
+  }, [matchId, match, balls]);
 
   return { match, balls, notes, summary, chats, connected, error };
 }

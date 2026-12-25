@@ -3,6 +3,7 @@ import { useLiveBalls } from './useLiveBalls';
 import Predictions from './Predictions';
 import Chat from './Chat';
 import Ask from './Ask';
+import WicketAlerts from './WicketAlerts';
 
 const mark = (b: Ball) =>
   b.wicket ? 'W' : b.extra === 'wide' ? 'Wd' : b.extra === 'noball' ? `Nb${b.runs}` : String(b.runs);
@@ -24,8 +25,9 @@ export default function Scoreboard({ token, userId }: { token: string; userId: n
   return (
     <section aria-label="Live score" className="mt-6">
       <p role="status" className={`mb-2 text-sm font-semibold ${connected ? 'text-pitch' : 'text-cherry'}`}>
-        {connected ? '● Live' : 'Reconnecting…'}
+        {connected ? '● Live' : 'Reconnecting. Showing the last saved score.'}
       </p>
+      <WicketAlerts ball={last} />
       <div className="rounded-2xl bg-pitch p-5 text-chalk">
         <p className="flex justify-between text-sm">
           <span>{match?.teamA} v {match?.teamB}</span>
