@@ -80,7 +80,7 @@ export default function App() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-white focus:p-3">
         Skip to content
       </a>
-      <header className="relative overflow-hidden bg-pitch px-6 pb-12 pt-6 text-chalk md:flex md:flex-col md:justify-between md:p-12">
+      <header className="relative overflow-hidden bg-pitch px-6 pb-12 pt-6 text-chalk md:sticky md:top-0 md:flex md:h-screen md:flex-col md:justify-between md:self-start md:p-12">
         <Ground />
         <div className="relative flex items-center gap-2 text-sm">
           <span className={`h-2.5 w-2.5 rounded-full ${STATUS[server].dot}`} aria-hidden />
