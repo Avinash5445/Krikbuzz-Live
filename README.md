@@ -4,7 +4,7 @@ A mobile-first live cricket match centre with ball-by-ball updates, over predict
 
 The `demo` match is **simulated** with fictional teams. It is not real match data.
 
-**Live demo:** coming after deployment.
+**Live demo:** https://krikbuzz-live-henna-tau.vercel.app/.
 
 ## Features
 
